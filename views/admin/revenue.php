@@ -2,36 +2,53 @@
 <?php include dirname(__DIR__) . '/layouts/admin_sidebar.php'; ?>
 
 <div class="col-md-10 main-content">
-    <h2>Thống kê doanh thu</h2>
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold text-primary-dark mb-0"><i class="fas fa-chart-line me-2"></i>Thống kê doanh thu</h2>
+    </div>
     
-    <div class="row mb-4">
-        <div class="col-md-4">
-            <div class="card text-white bg-primary">
+    <div class="row g-4 mb-4">
+        <div class="col-md-6 col-lg-4">
+            <div class="card-stats-premium bg-rev">
                 <div class="card-body">
-                    <h5 class="card-title">Tổng doanh thu</h5>
-                    <h2><?php echo number_format(array_sum(array_column($revenue, 'revenue'))); ?>đ</h2>
-                    <small>(Chỉ tính tiền sản phẩm, không bao gồm phí ship)</small>
+                    <div class="row align-items-center">
+                        <div class="col-8">
+                            <h6 class="text-white-50 fw-bold text-uppercase small mb-1">Tổng doanh thu</h6>
+                            <h2 class="fw-bold mb-1" style="font-size: 1.8rem;"><?php echo number_format(array_sum(array_column($revenue, 'revenue'))); ?>đ</h2>
+                            <small class="text-white-50">(Tiền hàng, không gồm ship)</small>
+                        </div>
+                        <div class="col-4 text-end">
+                            <i class="fas fa-coins fa-2x text-white-50"></i>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
-        <div class="col-md-4">
-            <div class="card text-white bg-success">
+        <div class="col-md-6 col-lg-4">
+            <div class="card-stats-premium bg-ord">
                 <div class="card-body">
-                    <h5 class="card-title">Tổng đơn hàng</h5>
-                    <h2><?php echo array_sum(array_column($revenue, 'total_orders')); ?></h2>
+                    <div class="row align-items-center">
+                        <div class="col-8">
+                            <h6 class="text-white-50 fw-bold text-uppercase small mb-1">Tổng đơn hàng</h6>
+                            <h2 class="fw-bold mb-1" style="font-size: 1.8rem;"><?php echo array_sum(array_column($revenue, 'total_orders')); ?></h2>
+                            <small class="text-white-50">Đã bán hoàn tất</small>
+                        </div>
+                        <div class="col-4 text-end">
+                            <i class="fas fa-shopping-bag fa-2x text-white-50"></i>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
 
-    <div class="card">
-        <div class="card-header">
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header py-3">
             <div class="d-flex justify-content-between align-items-center flex-wrap">
-                <h5>Biểu đồ doanh thu</h5>
+                <h5 class="mb-0 fw-bold text-primary-dark"><i class="fas fa-chart-bar me-1"></i> Biểu đồ thống kê</h5>
                 <div class="btn-group mt-2">
-                    <a href="index.php?controller=order&action=revenue&period=day" class="btn btn-sm btn-outline-primary <?php echo $period == 'day' ? 'active' : ''; ?>">Theo ngày</a>
-                    <a href="index.php?controller=order&action=revenue&period=month" class="btn btn-sm btn-outline-primary <?php echo $period == 'month' ? 'active' : ''; ?>">Theo tháng</a>
-                    <a href="index.php?controller=order&action=revenue&period=year" class="btn btn-sm btn-outline-primary <?php echo $period == 'year' ? 'active' : ''; ?>">Theo năm</a>
+                    <a href="index.php?controller=order&action=revenue&period=day" class="btn btn-sm btn-outline-primary fw-bold <?php echo $period == 'day' ? 'active' : ''; ?>">Theo ngày</a>
+                    <a href="index.php?controller=order&action=revenue&period=month" class="btn btn-sm btn-outline-primary fw-bold <?php echo $period == 'month' ? 'active' : ''; ?>">Theo tháng</a>
+                    <a href="index.php?controller=order&action=revenue&period=year" class="btn btn-sm btn-outline-primary fw-bold <?php echo $period == 'year' ? 'active' : ''; ?>">Theo năm</a>
                 </div>
             </div>
             <form class="row g-2 align-items-end mt-3" method="GET" action="index.php">
@@ -39,55 +56,54 @@
                 <input type="hidden" name="action" value="revenue">
                 <input type="hidden" name="period" value="<?php echo htmlspecialchars($period); ?>">
                 <div class="col-auto">
-                    <label class="form-label mb-1">Từ ngày</label>
-                    <input type="date" class="form-control" name="start_date" value="<?php echo htmlspecialchars($start_date); ?>">
+                    <label class="form-label mb-1 small fw-bold">Từ ngày</label>
+                    <input type="date" class="form-control py-2" name="start_date" value="<?php echo htmlspecialchars($start_date); ?>">
                 </div>
                 <div class="col-auto">
-                    <label class="form-label mb-1">Đến ngày</label>
-                    <input type="date" class="form-control" name="end_date" value="<?php echo htmlspecialchars($end_date); ?>">
+                    <label class="form-label mb-1 small fw-bold">Đến ngày</label>
+                    <input type="date" class="form-control py-2" name="end_date" value="<?php echo htmlspecialchars($end_date); ?>">
                 </div>
                 <div class="col-auto">
-                    <button type="submit" class="btn btn-primary">Lọc</button>
+                    <button type="submit" class="btn btn-primary px-4 fw-bold btn-submit-order w-auto" style="margin-top: 0; padding: 10px 24px;">Lọc báo cáo</button>
                 </div>
             </form>
         </div>
         <div class="card-body">
             <?php if(count($revenue) > 0): ?>
-                <!-- THU NHỎ BIỂU ĐỒ: thêm style max-width và margin auto -->
                 <div style="max-width: 600px; margin: 0 auto;">
                     <canvas id="revenueChart" height="250"></canvas>
                 </div>
             <?php else: ?>
-                <div class="alert alert-info text-center">
-                    <i class="fas fa-chart-bar fa-2x mb-2"></i>
-                    <p>Chưa có dữ liệu doanh thu. Hãy tạo đơn hàng và cập nhật trạng thái thành "Hoàn thành" để xem thống kê.</p>
+                <div class="p-4 text-center text-muted">
+                    <i class="fas fa-chart-bar fa-3x mb-2 d-block"></i>
+                    <p class="mb-0">Chưa có dữ liệu doanh thu tương ứng.</p>
                 </div>
             <?php endif; ?>
         </div>
     </div>
 
     <?php if(count($revenue) > 0): ?>
-    <div class="card mt-4">
-        <div class="card-header">
-            <h5>Báo cáo doanh thu <?php echo $period == 'day' ? 'theo ngày' : ($period == 'month' ? 'theo tháng' : 'theo năm'); ?></h5>
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header py-3">
+            <h5 class="mb-0 fw-bold text-primary-dark"><i class="fas fa-file-invoice-dollar me-2"></i>Báo cáo doanh thu <?php echo $period == 'day' ? 'theo ngày' : ($period == 'month' ? 'theo tháng' : 'theo năm'); ?></h5>
             <?php if($start_date && $end_date): ?>
                 <small class="text-muted">Từ <?php echo date('d/m/Y', strtotime($start_date)); ?> đến <?php echo date('d/m/Y', strtotime($end_date)); ?></small>
             <?php endif; ?>
         </div>
         <div class="card-body p-0">
             <div class="table-responsive">
-                <table class="table table-bordered mb-0">
+                <table class="table table-hover mb-0">
                     <thead>
                         <tr>
                             <th><?php echo $period == 'day' ? 'Ngày' : ($period == 'month' ? 'Tháng' : 'Năm'); ?></th>
-                            <th>Doanh thu</th>
-                            <th>Tổng đơn</th>
+                            <th>Doanh thu sản phẩm</th>
+                            <th>Số lượng đơn hàng</th>
                         </tr>
                     </thead>
                     <tbody>
                         <?php foreach($revenue as $item): ?>
                         <tr>
-                            <td>
+                            <td><strong>
                                 <?php
                                 if($period == 'day') {
                                     echo date('d/m/Y', strtotime($item['period']));
@@ -97,9 +113,9 @@
                                     echo $item['period'];
                                 }
                                 ?>
-                            </td>
-                            <td><?php echo number_format($item['revenue']); ?>đ</td>
-                            <td><?php echo $item['total_orders']; ?></td>
+                            </strong></td>
+                            <td class="fw-bold text-danger"><?php echo number_format($item['revenue']); ?>đ</td>
+                            <td><span class="badge bg-light text-dark border"><?php echo $item['total_orders']; ?> đơn</span></td>
                         </tr>
                         <?php endforeach; ?>
                     </tbody>
@@ -109,37 +125,42 @@
     </div>
     <?php endif; ?>
 
-    <div class="card mt-4">
-        <div class="card-header">
-            <h5>Sản phẩm bán chạy</h5>
+    <div class="card border-0 shadow-sm">
+        <div class="card-header py-3">
+            <h5 class="mb-0 fw-bold text-primary-dark"><i class="fas fa-award text-warning me-2"></i>Sản phẩm bán chạy nhất</h5>
         </div>
-        <div class="card-body">
+        <div class="card-body p-0">
             <?php if(count($bestSellers) > 0): ?>
-            <table class="table table-bordered">
-                <thead>
-                    <tr>
-                        <th>Sản phẩm</th>
-                        <th>Loại</th>
-                        <th>Số lượng bán</th>
-                        <th>Doanh thu</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php foreach($bestSellers as $item): ?>
-                    <tr>
-                        <td><?php echo $item['name']; ?></td>
-                        <td><?php echo $item['type']; ?></td>
-                        <td><?php echo $item['total_sold']; ?></td>
-                        <td><?php echo number_format($item['revenue']); ?>đ</td>
-                    </tr>
-                    <?php endforeach; ?>
-                </tbody>
-            </table>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Sản phẩm</th>
+                            <th>Phân loại</th>
+                            <th class="text-center">Số lượng bán</th>
+                            <th class="text-end">Tổng doanh thu</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php foreach($bestSellers as $item): ?>
+                        <tr>
+                            <td><strong class="text-primary-dark"><?php echo htmlspecialchars($item['name']); ?></strong></td>
+                            <td><span class="badge bg-light text-dark border"><?php echo htmlspecialchars($item['type']); ?></span></td>
+                            <td class="text-center fw-bold text-secondary"><?php echo $item['total_sold']; ?> cái</td>
+                            <td class="text-end fw-bold text-danger"><?php echo number_format($item['revenue']); ?>đ</td>
+                        </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
             <?php else: ?>
-                <div class="alert alert-info text-center">Chưa có dữ liệu sản phẩm bán chạy</div>
+                <div class="p-5 text-center text-muted">
+                    <i class="fas fa-info-circle fa-2x mb-2 d-block"></i> Chưa có dữ liệu sản phẩm bán chạy
+                </div>
             <?php endif; ?>
         </div>
     </div>
+</div>
 </div>
 
 <?php if(count($revenue) > 0): ?>

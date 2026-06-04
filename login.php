@@ -4,6 +4,10 @@ if (session_status() === PHP_SESSION_NONE) {
 }
 
 // Nếu đã đăng nhập rồi thì chuyển hướng
+if(isset($_SESSION['customer_logged_in']) && $_SESSION['customer_logged_in'] === true) {
+    header("Location: /pin_ha_noi/index.php");
+    exit();
+}
 if(isset($_SESSION['user_id']) && isset($_SESSION['login_type'])) {
     if($_SESSION['login_type'] == 'admin') {
         header("Location: index.php?controller=dashboard&action=index");
@@ -16,6 +20,7 @@ if(isset($_SESSION['user_id']) && isset($_SESSION['login_type'])) {
 require_once 'config/database.php';
 
 $error = '';
+$redirect = isset($_GET['redirect']) ? $_GET['redirect'] : '';
 
 if($_SERVER['REQUEST_METHOD'] == 'POST') {
     $username = $_POST['username'];
@@ -24,8 +29,8 @@ if($_SERVER['REQUEST_METHOD'] == 'POST') {
     $database = new Database();
     $conn = $database->getConnection();
     
-    // Kiểm tra trong bảng users (admin/staff)
-    $query = "SELECT * FROM users WHERE username = :username AND password = :password";
+    // Kiểm tra trong bảng users (admin/staff/client)
+    $query = "SELECT * FROM users WHERE (username = :username OR email = :username OR phone = :username) AND password = :password";
     $stmt = $conn->prepare($query);
     $stmt->bindParam(':username', $username);
     $stmt->bindParam(':password', $password);
@@ -33,33 +38,35 @@ if($_SERVER['REQUEST_METHOD'] == 'POST') {
     
     if($stmt->rowCount() > 0) {
         $user = $stmt->fetch(PDO::FETCH_ASSOC);
-        $_SESSION['user_id'] = $user['id'];
-        $_SESSION['username'] = $user['username'];
-        $_SESSION['fullname'] = $user['fullname'];
-        $_SESSION['role'] = $user['role'];
-        $_SESSION['login_type'] = 'admin';
         
-        header("Location: index.php?controller=dashboard&action=index");
-        exit();
+        if ($user['role'] == 'admin' || $user['role'] == 'staff') {
+            $_SESSION['user_id'] = $user['id'];
+            $_SESSION['username'] = $user['username'];
+            $_SESSION['fullname'] = $user['fullname'];
+            $_SESSION['role'] = $user['role'];
+            $_SESSION['login_type'] = 'admin';
+            
+            header("Location: index.php?controller=dashboard&action=index");
+            exit();
+        } elseif ($user['role'] == 'client') {
+            $_SESSION['customer_logged_in'] = true;
+            $_SESSION['customer_id'] = $user['id'];
+            $_SESSION['customer_name'] = $user['fullname'];
+            $_SESSION['customer_email'] = $user['email'];
+            $_SESSION['customer_phone'] = $user['phone'];
+            $_SESSION['login_type'] = 'customer';
+            $_SESSION['role'] = 'client';
+            
+            if($redirect == 'checkout') {
+                header("Location: /pin_ha_noi/checkout.php");
+            } else {
+                header("Location: /pin_ha_noi/index.php");
+            }
+            exit();
+        }
     }
     
-    // Kiểm tra trong bảng customers (khách hàng)
-    $query = "SELECT * FROM customers WHERE phone = :phone";
-    $stmt = $conn->prepare($query);
-    $stmt->bindParam(':phone', $username);
-    $stmt->execute();
-    
-    if($stmt->rowCount() > 0) {
-        $customer = $stmt->fetch(PDO::FETCH_ASSOC);
-        $_SESSION['customer_id'] = $customer['id'];
-        $_SESSION['customer_name'] = $customer['fullname'];
-        $_SESSION['customer_phone'] = $customer['phone'];
-        $_SESSION['login_type'] = 'customer';
-        $_SESSION['role'] = 'customer';
-        
-        header("Location: index.php");
-        exit();
-    }
+    // Đã loại bỏ kiểm tra bảng customers cũ
     
     $error = "Sai tên đăng nhập hoặc mật khẩu!";
 }
@@ -81,7 +88,7 @@ if($_SERVER['REQUEST_METHOD'] == 'POST') {
             <div class="login-header">
                 <i class="fas fa-battery-full"></i>
                 <h3>Pin Hà Nội</h3>
-                <p>Đăng nhập hệ thống quản lý</p>
+                <p>Đăng nhập tài khoản của bạn</p>
             </div>
             
             <?php if($error): ?>
@@ -108,6 +115,11 @@ if($_SERVER['REQUEST_METHOD'] == 'POST') {
                 </button>
             </form>
             
+            <div class="text-center mt-3">
+                <a href="/pin_ha_noi/views/client/register.php<?php echo $redirect ? '?redirect=' . urlencode($redirect) : ''; ?>" class="text-decoration-none">Chưa có tài khoản? Đăng ký</a>
+                <br>
+                <a href="/pin_ha_noi/index.php" class="text-muted small">← Về trang chủ</a>
+            </div>
             
         </div>
     </div>

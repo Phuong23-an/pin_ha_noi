@@ -2,7 +2,7 @@
 session_start();
 
 if(!isset($_SESSION['customer_logged_in']) || $_SESSION['customer_logged_in'] !== true) {
-    header("Location: customer_login.php?redirect=cart");
+    header("Location: /pin_ha_noi/login.php?redirect=cart");
     exit();
 }
 
@@ -92,23 +92,25 @@ $grand_total = $total + $shipping_fee;
             <div class="row">
                 <div class="col-md-8">
                     <?php foreach($cart_items as $item): ?>
-                    <div class="cart-item border-bottom py-3">
+                    <div class="cart-item">
                         <div class="row align-items-center">
-                            <div class="col-md-6">
-                                <h5><?php echo htmlspecialchars($item['name']); ?></h5>
-                                <p class="text-muted mb-0"><?php echo htmlspecialchars($item['type']); ?></p>
-                                <p class="text-danger fw-bold mt-2"><?php echo number_format($item['price']); ?>đ</p>
+                            <div class="col-md-6 mb-3 mb-md-0">
+                                <h5 class="fw-bold mb-1 text-primary-dark"><?php echo htmlspecialchars($item['name']); ?></h5>
+                                <p class="text-muted small mb-0"><i class="fas fa-tag me-1"></i><?php echo htmlspecialchars($item['type']); ?></p>
+                                <p class="text-danger fw-bold mt-2 mb-0"><?php echo number_format($item['price']); ?>đ</p>
                             </div>
-                            <div class="col-md-3">
-                                <label class="form-label">Số lượng</label>
+                            <div class="col-md-3 mb-3 mb-md-0">
+                                <label class="form-label small fw-bold">Số lượng</label>
                                 <input type="number" name="quantity[<?php echo $item['product_id']; ?>]" value="<?php echo $item['quantity']; ?>" 
-                                       min="1" max="<?php echo $item['stock']; ?>" class="form-control">
+                                       min="1" max="<?php echo $item['stock']; ?>" class="form-control text-center fw-bold" style="max-width: 100px;">
                             </div>
-                            <div class="col-md-3 text-end">
-                                <label class="form-label">Tổng</label>
-                                <p class="fw-bold text-primary"><?php echo number_format($item['price'] * $item['quantity']); ?>đ</p>
-                                <a href="?remove=<?php echo $item['product_id']; ?>" class="btn btn-remove-cart" onclick="return confirm('Xóa sản phẩm này?')">
-                                    <i class="fas fa-trash"></i> Xóa
+                            <div class="col-md-3 text-md-end d-flex flex-row flex-md-column justify-content-between align-items-center align-items-md-end">
+                                <div>
+                                    <label class="form-label small fw-bold d-none d-md-block">Thành tiền</label>
+                                    <p class="fw-bold text-primary mb-2"><?php echo number_format($item['price'] * $item['quantity']); ?>đ</p>
+                                </div>
+                                <a href="?remove=<?php echo $item['product_id']; ?>" class="btn-remove-cart" onclick="return confirm('Xóa sản phẩm này?')">
+                                    <i class="fas fa-trash me-1"></i> Xóa
                                 </a>
                             </div>
                         </div>
@@ -116,35 +118,35 @@ $grand_total = $total + $shipping_fee;
                     <?php endforeach; ?>
                     
                     <div class="mt-3">
-                        <button type="submit" name="update" class="btn btn-update-cart">
-                            <i class="fas fa-sync-alt"></i> Cập nhật giỏ hàng
+                        <button type="submit" name="update" class="btn-update-cart">
+                            <i class="fas fa-sync-alt me-1"></i> Cập nhật giỏ hàng
                         </button>
                     </div>
                 </div>
                 
-                <div class="col-md-4">
+                <div class="col-md-4 mt-4 mt-md-0">
                     <div class="cart-total">
-                        <h4>Thông tin đơn hàng</h4>
-                        <hr>
-                        <div class="d-flex justify-content-between mb-2">
-                            <span>Tạm tính:</span>
-                            <strong><?php echo number_format($total); ?>đ</strong>
+                        <h4 class="fw-bold text-primary-dark mb-4">Thông tin đơn hàng</h4>
+                        <hr class="my-3">
+                        <div class="d-flex justify-content-between mb-3">
+                            <span class="text-muted">Tạm tính:</span>
+                            <strong class="text-primary-dark"><?php echo number_format($total); ?>đ</strong>
                         </div>
-                        <div class="d-flex justify-content-between mb-2">
-                            <span>Phí vận chuyển:</span>
+                        <div class="d-flex justify-content-between mb-3">
+                            <span class="text-muted">Phí vận chuyển:</span>
                             <?php if($shipping_fee > 0): ?>
                                 <strong class="text-danger"><?php echo number_format($shipping_fee); ?>đ</strong>
                             <?php else: ?>
-                                <strong class="text-success">Miễn phí</strong>
+                                <strong class="text-success fw-bold">Miễn phí</strong>
                             <?php endif; ?>
                         </div>
-                        <hr>
-                        <div class="d-flex justify-content-between mb-3">
-                            <span class="fs-5">Tổng cộng:</span>
-                            <strong class="text-danger fs-4"><?php echo number_format($grand_total); ?>đ</strong>
+                        <hr class="my-3">
+                        <div class="d-flex justify-content-between mb-4 align-items-baseline">
+                            <span class="fs-5 fw-bold text-primary-dark">Tổng cộng:</span>
+                            <strong class="text-danger fs-4 fw-bold"><?php echo number_format($grand_total); ?>đ</strong>
                         </div>
                         <a href="/pin_ha_noi/checkout.php" class="btn btn-checkout">
-                            <i class="fas fa-credit-card"></i> Thanh toán ngay
+                            <i class="fas fa-credit-card me-1"></i> Thanh toán ngay
                         </a>
                     </div>
                 </div>

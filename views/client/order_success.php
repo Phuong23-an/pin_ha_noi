@@ -1,5 +1,7 @@
 <?php
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 require_once __DIR__ . '/../../models/Order.php';
 require_once __DIR__ . '/../../config/database.php';
 
@@ -14,204 +16,114 @@ if(!$order_id) {
 $orderModel = new Order();
 $order = $orderModel->getById($order_id);
 $order_details = $orderModel->getDetails($order_id);
+
+require_once __DIR__ . '/../layouts/client_header.php';
 ?>
 
-<!DOCTYPE html>
-<html lang="vi">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Đặt hàng thành công - Pin Hà Nội</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-    <style>
-        body {
-            background: #f0f2f5;
-        }
-        .success-container {
-            max-width: 800px;
-            margin: 50px auto;
-        }
-        .success-card {
-            border: none;
-            border-radius: 20px;
-            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
-            overflow: hidden;
-        }
-        .success-header {
-            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
-            color: white;
-            padding: 40px;
-            text-align: center;
-        }
-        .success-icon {
-            font-size: 80px;
-            animation: scaleIn 0.5s ease;
-        }
-        @keyframes scaleIn {
-            0% {
-                transform: scale(0);
-                opacity: 0;
-            }
-            100% {
-                transform: scale(1);
-                opacity: 1;
-            }
-        }
-        .order-info {
-            background: #f8f9fa;
-            border-radius: 15px;
-            padding: 20px;
-            margin: 20px 0;
-        }
-        .order-code {
-            font-size: 28px;
-            font-weight: bold;
-            color: #28a745;
-            letter-spacing: 2px;
-        }
-        .btn-custom {
-            padding: 12px 25px;
-            border-radius: 10px;
-            font-weight: bold;
-            transition: all 0.3s;
-        }
-        .btn-custom:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
-        }
-        .detail-item {
-            border-bottom: 1px solid #e0e0e0;
-            padding: 12px 0;
-        }
-        .detail-item:last-child {
-            border-bottom: none;
-        }
-        .status-badge {
-            background: #28a745;
-            color: white;
-            padding: 5px 15px;
-            border-radius: 20px;
-            font-size: 14px;
-        }
-    </style>
-</head>
-<body>
-    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
-        <div class="container">
-            <a class="navbar-brand" href="../../index.php">
-                <i class="fas fa-battery-full"></i> Pin Hà Nội
-            </a>
-        </div>
-    </nav>
-
-    <div class="container success-container">
-        <div class="card success-card">
+<div class="main-content">
+    <div class="success-container">
+        <div class="success-card">
             <div class="success-header">
-                <div class="success-icon">
+                <div class="success-icon" style="font-size: 80px; animation: scaleIn 0.5s ease;">
                     <i class="fas fa-check-circle"></i>
                 </div>
-                <h2 class="mt-3">ĐẶT HÀNG THÀNH CÔNG!</h2>
-                <p class="mb-0">Cảm ơn bạn đã tin tưởng và mua sắm tại Pin Hà Nội</p>
+                <h2 class="mt-3 fw-bold">ĐẶT HÀNG THÀNH CÔNG!</h2>
+                <p class="mb-0 text-white-50">Cảm ơn bạn đã tin tưởng và mua sắm tại Pin Hà Nội</p>
             </div>
             
             <div class="card-body p-4">
                 <!-- Mã đơn hàng -->
                 <div class="text-center mb-4">
-                    <p class="text-muted mb-1">Mã đơn hàng của bạn</p>
-                    <div class="order-code">#<?php echo str_pad($order_id, 6, '0', STR_PAD_LEFT); ?></div>
-                    <span class="status-badge mt-2 d-inline-block">
-                        <i class="fas fa-clock"></i> Chờ xác nhận
+                    <p class="text-muted mb-1 small fw-bold uppercase">Mã đơn hàng của bạn</p>
+                    <div class="order-code text-primary fw-bold fs-2">#<?php echo str_pad($order_id, 6, '0', STR_PAD_LEFT); ?></div>
+                    <span class="badge bg-success mt-2 py-2 px-3">
+                        <i class="fas fa-clock me-1"></i> Chờ xác nhận
                     </span>
                 </div>
 
                 <!-- Thông báo -->
-                <div class="alert alert-info text-center">
-                    <i class="fas fa-envelope"></i> 
-                    Chúng tôi đã gửi xác nhận qua email/SMS. 
-                    Vui lòng kiểm tra và theo dõi đơn hàng!
+                <div class="alert alert-info text-center py-3 shadow-sm">
+                    <i class="fas fa-envelope me-2"></i> 
+                    Chúng tôi đã nhận thông tin đặt hàng của bạn. Nhân viên chăm sóc khách hàng sẽ liên hệ xác nhận sớm nhất!
                 </div>
 
                 <!-- Thông tin đơn hàng tóm tắt -->
                 <div class="order-info">
-                    <h5 class="mb-3"><i class="fas fa-receipt"></i> Thông tin đơn hàng</h5>
-                    <div class="row">
+                    <h5 class="mb-3 fw-bold text-primary-dark"><i class="fas fa-receipt me-2"></i>Thông tin nhận hàng</h5>
+                    <div class="row g-3">
                         <div class="col-md-6">
-                            <p class="mb-2"><strong>Ngày đặt:</strong> <?php echo date('d/m/Y H:i', strtotime($order['order_date'])); ?></p>
-                            <p class="mb-2"><strong>Phương thức:</strong> <?php echo $order['payment_method'] == 'COD' ? 'Thanh toán khi nhận hàng' : 'Chuyển khoản'; ?></p>
+                            <p class="mb-2"><strong>Người nhận:</strong> <?php echo htmlspecialchars($order['fullname']); ?></p>
+                            <p class="mb-2"><strong>Điện thoại:</strong> <?php echo htmlspecialchars($order['phone']); ?></p>
                         </div>
                         <div class="col-md-6">
-                            <p class="mb-2"><strong>Số điện thoại:</strong> <?php echo $order['phone']; ?></p>
-                            <p class="mb-2"><strong>Địa chỉ:</strong> <?php echo $order['shipping_address']; ?></p>
+                            <p class="mb-2"><strong>Ngày đặt:</strong> <?php echo date('d/m/Y H:i', strtotime($order['order_date'])); ?></p>
+                            <p class="mb-2"><strong>Địa chỉ giao:</strong> <?php echo htmlspecialchars($order['shipping_address']); ?></p>
                         </div>
                     </div>
                 </div>
 
                 <!-- Danh sách sản phẩm -->
-                <div class="mt-3">
-                    <h5><i class="fas fa-box"></i> Sản phẩm đã đặt</h5>
-                    <div class="mt-2">
+                <div class="mt-4">
+                    <h5 class="fw-bold text-primary-dark mb-3"><i class="fas fa-box me-2"></i>Sản phẩm đã đặt</h5>
+                    <div class="border rounded-3 p-3 bg-white">
                         <?php foreach($order_details as $item): ?>
-                        <div class="detail-item d-flex justify-content-between">
+                        <div class="d-flex justify-content-between py-2 border-bottom last-border-none" style="border-bottom: 1px solid #f1f5f9;">
                             <div>
-                                <strong><?php echo $item['name']; ?></strong>
+                                <strong class="text-primary-dark"><?php echo htmlspecialchars($item['name']); ?></strong>
                                 <br>
-                                <small class="text-muted">x <?php echo $item['quantity']; ?></small>
+                                <small class="text-muted">Số lượng: x<?php echo $item['quantity']; ?></small>
                             </div>
                             <div class="text-end">
-                                <strong><?php echo number_format($item['price']); ?>đ</strong>
+                                <strong class="text-danger"><?php echo number_format($item['price'] * $item['quantity']); ?>đ</strong>
                                 <br>
-                                <small><?php echo number_format($item['price'] * $item['quantity']); ?>đ</small>
+                                <small class="text-muted"><?php echo number_format($item['price']); ?>đ / cái</small>
                             </div>
                         </div>
                         <?php endforeach; ?>
-                    </div>
-                    
-                    <div class="detail-item d-flex justify-content-between fw-bold mt-2">
-                        <span>Tổng cộng:</span>
-                        <span class="text-danger fs-5"><?php echo number_format($order['total_amount']); ?>đ</span>
+                        
+                        <div class="d-flex justify-content-between fw-bold mt-3 pt-2">
+                            <span class="fs-5">Tổng cộng:</span>
+                            <span class="text-danger fs-4"><?php echo number_format($order['total_amount']); ?>đ</span>
+                        </div>
                     </div>
                 </div>
 
                 <!-- Hướng dẫn -->
-                <div class="alert alert-light border mt-4">
-                    <h6><i class="fas fa-info-circle text-primary"></i> Hướng dẫn</h6>
-                    <ul class="mb-0 small">
-                        <li>Chúng tôi sẽ liên hệ xác nhận đơn hàng trong vòng 30 phút</li>
-                        <li>Thời gian giao hàng: 2-3 ngày làm việc (nội thành Hà Nội)</li>
-                        <li>Hotline hỗ trợ: <strong>1900 1234</strong></li>
+                <div class="alert alert-light border mt-4 p-3 bg-light">
+                    <h6 class="fw-bold text-secondary mb-2"><i class="fas fa-info-circle text-primary me-2"></i>Lưu ý & Hỗ trợ</h6>
+                    <ul class="mb-0 small text-muted ps-3">
+                        <li class="mb-1">Thời gian giao hàng trung bình từ 2-3 ngày làm việc.</li>
+                        <li class="mb-1">Vui lòng kiểm tra kỹ sản phẩm trước khi thanh toán cho nhân viên giao hàng.</li>
+                        <li>Hotline hỗ trợ khách hàng: <strong class="text-primary">1900 1234</strong></li>
                     </ul>
                 </div>
 
                 <!-- 2 nút hành động -->
-                <div class="row mt-4">
-                    <div class="col-md-6 mb-3 mb-md-0">
-                        <a href="order_tracking.php?order_id=<?php echo $order_id; ?>" class="btn btn-primary btn-custom w-100">
-                            <i class="fas fa-truck"></i> Xem chi tiết đơn hàng
+                <div class="row mt-4 g-3">
+                    <div class="col-md-6">
+                        <a href="order_tracking.php?order_id=<?php echo $order_id; ?>" class="btn btn-checkout">
+                            <i class="fas fa-truck"></i> Theo dõi đơn hàng
                         </a>
                     </div>
                     <div class="col-md-6">
-                        <a href="../../index.php" class="btn btn-outline-secondary btn-custom w-100">
-                            <i class="fas fa-home"></i> Về trang chủ
+                        <a href="../../index.php" class="btn btn-outline-secondary py-3 w-100 fw-bold" style="border-radius: 10px;">
+                            <i class="fas fa-home me-1"></i> Tiếp tục mua sắm
                         </a>
                     </div>
                 </div>
-
-                <!-- Nút in hóa đơn (tùy chọn) -->
-                <div class="text-center mt-4">
-                    <button onclick="window.print()" class="btn btn-link text-muted">
-                        <i class="fas fa-print"></i> In hóa đơn
-                    </button>
-                </div>
             </div>
         </div>
-        
-        <!-- Footer nhỏ -->
-        <div class="text-center mt-4 text-muted small">
-            <i class="fas fa-lock"></i> Thông tin của bạn được bảo mật tuyệt đối
-        </div>
     </div>
+</div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
-</body>
-</html>
+<style>
+@keyframes scaleIn {
+    0% { transform: scale(0); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+}
+.last-border-none:last-child {
+    border-bottom: none !important;
+}
+</style>
+
+<?php require_once __DIR__ . '/../layouts/client_footer.php'; ?>

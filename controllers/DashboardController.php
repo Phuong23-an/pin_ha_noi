@@ -29,7 +29,7 @@ class DashboardController {
         $stmt->execute();
         $orderStats = $stmt->fetch(PDO::FETCH_ASSOC);
         
-        $query = "SELECT COUNT(*) as total_customers FROM customers";
+        $query = "SELECT COUNT(*) as total_customers FROM users WHERE role = 'client'";
         $stmt = $this->conn->prepare($query);
         $stmt->execute();
         $customerStats = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -45,7 +45,7 @@ class DashboardController {
         $lowStock = $stmt->fetchAll(PDO::FETCH_ASSOC);
         
         $query = "SELECT o.*, c.fullname FROM orders o 
-                  LEFT JOIN customers c ON o.customer_id = c.id 
+                  LEFT JOIN users c ON o.customer_id = c.id 
                   ORDER BY o.order_date DESC LIMIT 5";
         $stmt = $this->conn->prepare($query);
         $stmt->execute();

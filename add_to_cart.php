@@ -6,7 +6,7 @@ require_once __DIR__ . '/models/Cart.php';
 
 if(!isset($_SESSION['customer_logged_in']) || $_SESSION['customer_logged_in'] !== true) {
     $_SESSION['error'] = "Vui lòng đăng nhập để thêm sản phẩm vào giỏ hàng!";
-    header("Location: views/client/customer_login.php?redirect=cart");
+    header("Location: /pin_ha_noi/login.php?redirect=cart");
     exit();
 }
 

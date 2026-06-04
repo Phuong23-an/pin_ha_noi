@@ -1,4 +1,7 @@
 <?php
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 require_once dirname(__DIR__) . '/../models/Cart.php';
 
 // Lấy số lượng giỏ hàng
@@ -9,6 +12,7 @@ if(isset($_SESSION['customer_logged_in']) && $_SESSION['customer_logged_in'] ===
 }
 
 $is_checkout = (strpos($_SERVER['REQUEST_URI'], 'checkout.php') !== false);
+$search = isset($_GET['search']) ? $_GET['search'] : '';
 ?>
 <!DOCTYPE html>
 <html lang="vi">
@@ -22,58 +26,73 @@ $is_checkout = (strpos($_SERVER['REQUEST_URI'], 'checkout.php') !== false);
     <link rel="stylesheet" href="/pin_ha_noi/assets/css/style.css">
 </head>
 <body>
-    <nav class="navbar navbar-expand-lg navbar-dark">
-        <div class="w-100 d-flex flex-wrap align-items-center justify-content-between">
-            <a class="navbar-brand" href="/pin_ha_noi/index.php">
-                <i class="fas fa-battery-full"></i> Pin Hà Nội
+    <nav class="navbar navbar-expand-lg navbar-custom">
+        <div class="container">
+            <a class="navbar-brand-custom" href="/pin_ha_noi/index.php">
+                Pin Hà Nội
             </a>
+            
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-                <span class="navbar-toggler-icon"></span>
+                <span class="navbar-toggler-icon" style="filter: invert(1);"></span>
             </button>
+            
             <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav ms-auto">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-4">
+                    <li class="nav-item">
+                        <a class="nav-link nav-link-custom active" href="/pin_ha_noi/index.php">Sản Phẩm</a>
+                    </li>
+                </ul>
+                
+                <!-- Tìm kiếm ở giữa header -->
+                <form method="GET" action="/pin_ha_noi/index.php" class="search-container mx-auto my-2 my-lg-0 d-flex">
+                    <i class="fas fa-search search-icon-custom"></i>
+                    <input type="text" name="search" class="search-input-custom" placeholder="Tìm kiếm sản phẩm..." value="<?php echo htmlspecialchars($search); ?>">
+                </form>
+                
+                <div class="header-actions">
                     <?php if($is_checkout): ?>
-                        <li class="nav-item">
-                            <a class="nav-link btn-back-cart" href="/pin_ha_noi/views/client/cart.php">
-                                <i class="fas fa-arrow-left"></i> Quay lại giỏ hàng
-                            </a>
-                        </li>
+                        <a class="header-action-item" href="/pin_ha_noi/views/client/cart.php">
+                            <i class="fas fa-arrow-left"></i> Quay lại
+                        </a>
                     <?php else: ?>
-                        <li class="nav-item">
-                            <a class="nav-link btn-cart-nav" href="/pin_ha_noi/views/client/cart.php">
-                                <i class="fas fa-shopping-cart"></i> Giỏ hàng
-                                <span class="cart-count" id="cart-count"><?php echo $cart_count; ?></span>
-                            </a>
-                        </li>
+                        <a class="header-action-item" href="/pin_ha_noi/views/client/cart.php">
+                            <div class="cart-icon-wrapper">
+                                <i class="fas fa-shopping-cart"></i>
+                                <span class="cart-badge-custom" id="cart-count"><?php echo $cart_count; ?></span>
+                            </div>
+                        </a>
                     <?php endif; ?>
                     
                     <?php if(isset($_SESSION['customer_logged_in']) && $_SESSION['customer_logged_in'] === true): ?>
-                        <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle user-dropdown" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
-                                <i class="fas fa-user-circle"></i> <?php echo $_SESSION['customer_name']; ?>
+                        <div class="dropdown">
+                            <a class="header-action-item dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <div class="user-icon-wrapper">
+                                    <i class="fas fa-user-circle"></i>
+                                </div>
+                                <span><?php echo htmlspecialchars($_SESSION['customer_name']); ?></span>
                             </a>
-                            <ul class="dropdown-menu dropdown-menu-end">
+                            <ul class="dropdown-menu dropdown-menu-end shadow-sm" aria-labelledby="userDropdown">
                                 <li><a class="dropdown-item" href="/pin_ha_noi/views/client/my_orders.php">
-                                    <i class="fas fa-box"></i> Đơn hàng của tôi
+                                    <i class="fas fa-box me-2 text-muted"></i> Đơn hàng của tôi
                                 </a></li>
                                 <li><hr class="dropdown-divider"></li>
                                 <li><a class="dropdown-item text-danger" href="/pin_ha_noi/views/client/customer_logout.php">
-                                    <i class="fas fa-sign-out-alt"></i> Đăng xuất
+                                    <i class="fas fa-sign-out-alt me-2"></i> Đăng xuất
                                 </a></li>
                             </ul>
-                        </li>
+                        </div>
                     <?php else: ?>
-                        <li class="nav-item">
-                            <a class="nav-link btn-login-custom" href="/pin_ha_noi/views/client/customer_login.php">
-                                <i class="fas fa-sign-in-alt"></i> Đăng nhập / Đăng ký
-                            </a>
-                        </li>
+                        <a class="header-action-item" href="/pin_ha_noi/login.php">
+                            <div class="user-icon-wrapper">
+                                <i class="far fa-user"></i>
+                            </div>
+                            <span>Tài khoản</span>
+                        </a>
                     <?php endif; ?>
-                </ul>
+                </div>
             </div>
         </div>
     </nav>
     
-    <!-- JS TỪ FILE ASSETS -->
-    <script src="/pin_ha_noi/assets/js/main.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Container chính để bọc nội dung -->
+    <div class="container mt-4">

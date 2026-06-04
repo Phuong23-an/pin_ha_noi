@@ -1,9 +1,9 @@
 <?php
 class Database {
     private $host = "localhost";
-    private $db_name = "pin_ha_noi";  // Tên database phải đúng
+    private $db_name = "phuongDT";  // Tên database phải đúng
     private $username = "root";        // Tên đăng nhập MySQL
-    private $password = "";            // Mật khẩu (mặc định XAMPP là rỗng)
+    private $password = "123456";            // Mật khẩu (mặc định XAMPP là rỗng)
     public $conn;
 
     public function getConnection() {

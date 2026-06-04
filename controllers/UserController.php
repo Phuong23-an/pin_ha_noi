@@ -13,7 +13,7 @@ class UserController {
     }
 
     public function index() {
-        $query = "SELECT * FROM users ORDER BY created_at DESC";
+        $query = "SELECT * FROM users WHERE role != 'client' ORDER BY created_at DESC";
         $stmt = $this->conn->prepare($query);
         $stmt->execute();
         $users = $stmt->fetchAll(PDO::FETCH_ASSOC);

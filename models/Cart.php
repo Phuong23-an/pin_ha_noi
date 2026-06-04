@@ -84,7 +84,7 @@ class Cart {
 
     // Lấy tổng số lượng sản phẩm trong giỏ
     public function getTotalItems($customer_id) {
-        $query = "SELECT SUM(quantity) as total FROM " . $this->table_name . " 
+        $query = "SELECT COUNT(*) as total FROM " . $this->table_name . " 
                   WHERE customer_id = :customer_id";
         $stmt = $this->conn->prepare($query);
         $stmt->bindParam(':customer_id', $customer_id);

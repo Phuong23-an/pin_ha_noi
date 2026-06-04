@@ -38,7 +38,7 @@ foreach($all_products as $p) {
         <div class="row">
             <!-- Hình ảnh sản phẩm -->
             <div class="col-md-5 mb-4">
-                <div class="bg-white rounded-3 p-4 text-center">
+                <div class="card text-center p-4">
                     <?php if(!empty($product['image'])): ?>
                         <?php if(strpos($product['image'], 'data:image') === 0): ?>
                             <img src="<?php echo $product['image']; ?>" class="img-fluid" style="max-height: 400px; object-fit: contain;" alt="<?php echo $product['name']; ?>">
@@ -55,16 +55,16 @@ foreach($all_products as $p) {
 
             <!-- Thông tin sản phẩm -->
             <div class="col-md-7 mb-4">
-                <div class="bg-white rounded-3 p-4">
-                    <h1 class="mb-3"><?php echo htmlspecialchars($product['name']); ?></h1>
-                    <p class="text-muted mb-2"><i class="fas fa-tag"></i> Loại: <?php echo htmlspecialchars($product['type']); ?></p>
+                <div class="card p-4">
+                    <h1 class="mb-3 fw-bold text-primary-dark"><?php echo htmlspecialchars($product['name']); ?></h1>
+                    <p class="text-muted mb-3"><i class="fas fa-tag"></i> Phân loại: <strong><?php echo htmlspecialchars($product['type']); ?></strong></p>
                     
                     <div class="mb-3">
                         <span class="detail-product-price"><?php echo number_format($product['price']); ?>đ</span>
                     </div>
                     
                     <div class="mb-3">
-                        <span class="badge bg-<?php echo $product['quantity'] > 0 ? 'success' : 'danger'; ?> fs-6">
+                        <span class="badge bg-<?php echo $product['quantity'] > 0 ? 'success' : 'danger'; ?> py-2 px-3 fs-6">
                             <?php if($product['quantity'] > 0): ?>
                                 <i class="fas fa-check-circle"></i> Còn hàng (<?php echo $product['quantity']; ?> cái)
                             <?php else: ?>
@@ -74,17 +74,17 @@ foreach($all_products as $p) {
                     </div>
                     
                     <div class="mb-4">
-                        <h6>Mô tả sản phẩm:</h6>
-                        <p class="text-muted"><?php echo nl2br(htmlspecialchars($product['description'] ?: 'Chưa có mô tả cho sản phẩm này.')); ?></p>
+                        <h6 class="fw-bold mb-2">Mô tả sản phẩm:</h6>
+                        <p class="text-muted" style="line-height: 1.6;"><?php echo nl2br(htmlspecialchars($product['description'] ?: 'Chưa có mô tả cho sản phẩm này.')); ?></p>
                     </div>
                     
                     <?php if($product['quantity'] > 0): ?>
                     <div class="row g-3 align-items-center mb-4">
                         <div class="col-auto">
-                            <label class="form-label fw-bold">Số lượng:</label>
+                            <label class="form-label fw-bold mb-0">Số lượng:</label>
                         </div>
                         <div class="col-auto">
-                            <input type="number" id="quantity" value="1" min="1" max="<?php echo $product['quantity']; ?>" class="quantity-input">
+                            <input type="number" id="quantity" value="1" min="1" max="<?php echo $product['quantity']; ?>" class="quantity-input form-control">
                         </div>
                         <div class="col-auto">
                             <span class="text-muted">cái</span>
@@ -92,10 +92,10 @@ foreach($all_products as $p) {
                     </div>
                     
                     <div class="d-flex gap-3">
-                        <button onclick="addToCartAjax(<?php echo $product['id']; ?>)" class="btn btn-add-cart-detail">
+                        <button onclick="addToCartAjax(<?php echo $product['id']; ?>)" class="btn-add-cart-detail btn">
                             <i class="fas fa-cart-plus"></i> Thêm vào giỏ hàng
                         </button>
-                        <button onclick="buyNowDirect(<?php echo $product['id']; ?>)" class="btn btn-buy-now-detail">
+                        <button onclick="buyNowDirect(<?php echo $product['id']; ?>)" class="btn-buy-now-detail btn">
                             <i class="fas fa-bolt"></i> Mua ngay
                         </button>
                     </div>
@@ -108,25 +108,31 @@ foreach($all_products as $p) {
 
         <?php if(count($related_products) > 0): ?>
         <div class="mt-5">
-            <h4 class="mb-4">Sản phẩm liên quan</h4>
-            <div class="row">
+            <h4 class="mb-4 fw-bold">Sản phẩm liên quan</h4>
+            <div class="row g-4">
                 <?php foreach($related_products as $rel): ?>
-                <div class="col-md-3 col-sm-6 mb-4">
-                    <div class="product-card" onclick="window.location.href='/pin_ha_noi/views/client/product_detail.php?id=<?php echo $rel['id']; ?>'">
-                        <div class="text-center">
+                <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
+                    <div class="product-card-custom" onclick="window.location.href='/pin_ha_noi/views/client/product_detail.php?id=<?php echo $rel['id']; ?>'">
+                        <div class="product-img-wrapper">
                             <?php if(!empty($rel['image'])): ?>
                                 <?php if(strpos($rel['image'], 'data:image') === 0): ?>
-                                    <img src="<?php echo $rel['image']; ?>" class="img-fluid" style="height: 120px; object-fit: contain;">
+                                    <img src="<?php echo $rel['image']; ?>" alt="<?php echo htmlspecialchars($rel['name']); ?>">
                                 <?php else: ?>
-                                    <img src="/pin_ha_noi/<?php echo $rel['image']; ?>" class="img-fluid" style="height: 120px; object-fit: contain;">
+                                    <img src="/pin_ha_noi/<?php echo $rel['image']; ?>" alt="<?php echo htmlspecialchars($rel['name']); ?>">
                                 <?php endif; ?>
                             <?php else: ?>
-                                <i class="fas fa-battery-full fa-3x text-secondary"></i>
+                                <div class="product-image-placeholder w-100"><i class="fas fa-battery-full fa-3x"></i></div>
                             <?php endif; ?>
                         </div>
-                        <h6 class="mt-2 text-center"><?php echo htmlspecialchars($rel['name']); ?></h6>
-                        <p class="text-center text-danger fw-bold mb-0"><?php echo number_format($rel['price']); ?>đ</p>
-                        <p class="text-center small text-muted">Còn: <?php echo $rel['quantity']; ?> cái</p>
+                        <span class="product-category-tag"><?php echo htmlspecialchars($rel['type']); ?></span>
+                        <h3 class="product-title-custom"><?php echo htmlspecialchars($rel['name']); ?></h3>
+                        <div class="product-price-row">
+                            <span class="price-sale"><?php echo number_format($rel['price']); ?>đ</span>
+                        </div>
+                        <div class="inventory-text mt-2 small text-muted">
+                            <i class="fas fa-boxes"></i>
+                            <span>Còn lại: <?php echo $rel['quantity']; ?> cái</span>
+                        </div>
                     </div>
                 </div>
                 <?php endforeach; ?>

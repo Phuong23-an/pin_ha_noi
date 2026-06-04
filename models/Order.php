@@ -14,7 +14,7 @@ class Order {
     public function getAll($page = 1, $limit = 20) {
         $offset = ($page - 1) * $limit;
         $query = "SELECT o.*, c.fullname, c.phone FROM " . $this->table_name . " o 
-                  LEFT JOIN customers c ON o.customer_id = c.id 
+                  LEFT JOIN users c ON o.customer_id = c.id 
                   ORDER BY o.order_date DESC LIMIT :limit OFFSET :offset";
         $stmt = $this->conn->prepare($query);
         $stmt->bindParam(':limit', $limit, PDO::PARAM_INT);
@@ -35,7 +35,7 @@ class Order {
     // Lấy đơn hàng theo ID
     public function getById($id) {
         $query = "SELECT o.*, c.fullname, c.phone, c.address FROM " . $this->table_name . " o 
-                  LEFT JOIN customers c ON o.customer_id = c.id WHERE o.id = :id";
+                  LEFT JOIN users c ON o.customer_id = c.id WHERE o.id = :id";
         $stmt = $this->conn->prepare($query);
         $stmt->bindParam(':id', $id);
         $stmt->execute();
