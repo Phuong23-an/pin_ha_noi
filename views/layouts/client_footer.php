@@ -70,11 +70,6 @@
     <script src="/pin_ha_noi/assets/js/main.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', function() {
-            if (typeof updateCartCount === 'function') {
-                updateCartCount();
-                setInterval(updateCartCount, 3000);
-            }
-            
             // Auto hide alerts if they exist
             setTimeout(function() {
                 document.querySelectorAll('.alert-auto-hide').forEach(function(alert) {

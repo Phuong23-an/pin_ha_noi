@@ -3,24 +3,18 @@ require_once __DIR__ . '/../layouts/client_header.php';
 require_once __DIR__ . '/../../models/Product.php';
 
 $productModel = new Product();
-$page = isset($_GET['page']) ? (int)$_GET['page'] : 1;
-$limit = 20;
 $search = isset($_GET['search']) ? $_GET['search'] : '';
 
-if($page < 1) $page = 1;
-
 if($search) {
-    $products = $productModel->search($search, $page, $limit);
-    $total = count($productModel->search($search, 1, 999999));
+    $all_products = $productModel->search($search, 1, 1000);
+    $total = count($all_products);
 } else {
-    $products = $productModel->getAll($page, $limit);
+    $all_products = $productModel->getAll(1, 1000);
     $total = $productModel->getTotal();
 }
-$totalPages = ceil($total / $limit);
 
-if($page > $totalPages && $totalPages > 0) {
-    $page = $totalPages;
-}
+// Chỉ hiển thị tối đa 4 sản phẩm ở trang chủ
+$products = array_slice($all_products, 0, 4);
 ?>
 
 <div class="main-content">
@@ -69,7 +63,7 @@ if($page > $totalPages && $totalPages > 0) {
     <!-- Section Heading -->
     <div class="section-header-custom" id="featured-products">
         <h2 class="section-title-custom">Sản phẩm nổi bật</h2>
-        <a href="/pin_ha_noi/index.php" class="view-all-link">Xem tất cả <i class="fas fa-arrow-right"></i></a>
+        <a href="#" class="view-all-link" data-bs-toggle="modal" data-bs-target="#allProductsModal">Xem tất cả <i class="fas fa-arrow-right"></i></a>
     </div>
 
     <!-- Product Grid -->
@@ -155,41 +149,6 @@ if($page > $totalPages && $totalPages > 0) {
         <?php endif; ?>
     </div>
 
-    <!-- Pagination -->
-    <?php if($totalPages > 1): ?>
-    <nav class="mb-5">
-        <ul class="pagination justify-content-center">
-            <?php if($page > 1): ?>
-            <li class="page-item">
-                <a class="page-link shadow-sm" href="?page=<?php echo $page-1; ?><?php echo $search ? '&search='.urlencode($search) : ''; ?>">
-                    <i class="fas fa-chevron-left"></i>
-                </a>
-            </li>
-            <?php endif; ?>
-            
-            <?php
-            $start = max(1, $page - 2);
-            $end = min($totalPages, $page + 2);
-            for($i = $start; $i <= $end; $i++):
-            ?>
-            <li class="page-item <?php echo $i == $page ? 'active' : ''; ?>">
-                <a class="page-link shadow-sm" href="?page=<?php echo $i; ?><?php echo $search ? '&search='.urlencode($search) : ''; ?>">
-                    <?php echo $i; ?>
-                </a>
-            </li>
-            <?php endfor; ?>
-            
-            <?php if($page < $totalPages): ?>
-            <li class="page-item">
-                <a class="page-link shadow-sm" href="?page=<?php echo $page+1; ?><?php echo $search ? '&search='.urlencode($search) : ''; ?>">
-                    <i class="fas fa-chevron-right"></i>
-                </a>
-            </li>
-            <?php endif; ?>
-        </ul>
-    </nav>
-    <?php endif; ?>
-
     <!-- Dual Promo Banners -->
     <div class="row g-4 promo-section">
         <div class="col-lg-8">
@@ -208,6 +167,98 @@ if($page > $totalPages && $totalPages > 0) {
                     <p class="promo-desc">Dung lượng thực, hiệu suất cao suốt cả ngày dài.</p>
                 </div>
                 <a href="#" class="promo-arrow-btn"><i class="fas fa-arrow-right"></i></a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal hiển thị tất cả sản phẩm -->
+<div class="modal fade" id="allProductsModal" tabindex="-1" aria-labelledby="allProductsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content custom-modal-content">
+            <div class="modal-header custom-modal-header">
+                <h5 class="modal-title custom-modal-title" id="allProductsModalLabel">
+                    <i class="fas fa-battery-full me-2"></i> Danh sách tất cả sản phẩm
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body custom-modal-body">
+                <div class="row g-4">
+                    <?php if(count($all_products) > 0): ?>
+                        <?php foreach($all_products as $product): 
+                            $isBestSeller = (strpos(strtolower($product['name']), 'combo') !== false || strpos(strtolower($product['name']), 'smart') !== false);
+                            $originalPrice = round($product['price'] * 1.25);
+                            $discountPercent = 20;
+                        ?>
+                        <div class="col-xl-3 col-lg-4 col-md-6 col-sm-12">
+                            <div class="product-card-custom" onclick="window.location.href='/pin_ha_noi/views/client/product_detail.php?id=<?php echo $product['id']; ?>'">
+                                <div class="product-img-wrapper">
+                                    <?php if(!empty($product['image'])): ?>
+                                        <?php if(strpos($product['image'], 'data:image') === 0): ?>
+                                            <img src="<?php echo $product['image']; ?>" alt="<?php echo htmlspecialchars($product['name']); ?>">
+                                        <?php elseif(file_exists($_SERVER['DOCUMENT_ROOT'] . '/pin_ha_noi/' . $product['image'])): ?>
+                                            <img src="/pin_ha_noi/<?php echo $product['image']; ?>" alt="<?php echo htmlspecialchars($product['name']); ?>">
+                                        <?php else: ?>
+                                            <img src="/pin_ha_noi/<?php echo $product['image']; ?>" alt="<?php echo htmlspecialchars($product['name']); ?>">
+                                        <?php endif; ?>
+                                    <?php else: ?>
+                                        <div class="product-image-placeholder w-100"><i class="fas fa-battery-full fa-3x"></i></div>
+                                    <?php endif; ?>
+                                </div>
+
+                                <span class="product-category-tag"><?php echo htmlspecialchars($product['type']); ?></span>
+                                <h3 class="product-title-custom"><?php echo htmlspecialchars($product['name']); ?></h3>
+
+                                <div class="product-price-row">
+                                    <span class="price-sale"><?php echo number_format($product['price']); ?>đ</span>
+                                    <?php if($isBestSeller || $product['price'] >= 50000): ?>
+                                        <span class="price-original"><?php echo number_format($originalPrice); ?>đ</span>
+                                        <span class="price-discount-badge">-<?php echo $discountPercent; ?>%</span>
+                                    <?php endif; ?>
+                                </div>
+
+                                <div class="inventory-container">
+                                    <div class="inventory-text">
+                                        <i class="fas fa-boxes"></i>
+                                        <span>Còn lại: <?php echo $product['quantity']; ?> cái</span>
+                                    </div>
+                                    <div class="inventory-progress-bar">
+                                        <?php 
+                                            $percentage = min(100, max(5, ($product['quantity'] / 10000) * 100));
+                                            if ($product['quantity'] <= 200) {
+                                                $percentage = min(100, max(15, ($product['quantity'] / 200) * 100));
+                                            }
+                                        ?>
+                                        <div class="inventory-progress-fill <?php echo $product['quantity'] < 200 ? 'low-stock' : ''; ?>" style="width: <?php echo $percentage; ?>%;"></div>
+                                    </div>
+                                </div>
+
+                                <?php if($product['quantity'] > 0): ?>
+                                <form method="POST" action="/pin_ha_noi/add_to_cart.php" onclick="event.stopPropagation()">
+                                    <input type="hidden" name="product_id" value="<?php echo $product['id']; ?>">
+                                    <div class="buy-actions-wrapper">
+                                        <div class="quantity-control-custom">
+                                            <button type="button" class="qty-btn" onclick="changeQty(this, -1); event.stopPropagation();">-</button>
+                                            <input type="number" name="quantity" value="1" min="1" max="<?php echo $product['quantity']; ?>" class="qty-input-custom" onclick="event.stopPropagation();">
+                                            <button type="button" class="qty-btn" onclick="changeQty(this, 1); event.stopPropagation();">+</button>
+                                        </div>
+                                        <button type="submit" class="add-cart-btn-custom">
+                                            <i class="fas fa-shopping-cart"></i> Thêm vào giỏ
+                                        </button>
+                                    </div>
+                                </form>
+                                <?php else: ?>
+                                    <button class="add-cart-btn-custom w-100" disabled style="margin-top: auto;">Hết hàng</button>
+                                <?php endif; ?>
+                            </div>
+                        </div>
+                        <?php endforeach; ?>
+                    <?php else: ?>
+                        <div class="col-12 text-center py-5">
+                            <p class="text-muted fs-5">Không có sản phẩm nào</p>
+                        </div>
+                    <?php endif; ?>
+                </div>
             </div>
         </div>
     </div>

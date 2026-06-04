@@ -82,7 +82,5 @@ function autoHideAlerts() {
 
 // ========== KHỞI TẠO KHI TRANG LOAD ==========
 document.addEventListener('DOMContentLoaded', function() {
-    updateCartCount();
-    setInterval(updateCartCount, 3000);
     autoHideAlerts();
 });
